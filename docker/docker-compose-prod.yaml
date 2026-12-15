@@ -1,0 +1,43 @@
+services:
+  eld-server:
+    image: 'ghcr.io/ub1s/eld-server:latest'
+    pull_policy: always
+    container_name: eld-server
+    restart: unless-stopped
+    stop_grace_period: 5s
+    ports:
+      - "${PORT:-8787}:8787"
+    environment:
+      - PORT=8787
+      - HOST=0.0.0.0
+      - ELD_DATA_DIR=/app/data
+      - ELD_SETUP_TOKEN=${ELD_SETUP_TOKEN:-}
+      - ELD_ALLOWED_HOSTS=${ELD_ALLOWED_HOSTS:-}
+      - ELD_TRUST_PROXY=${ELD_TRUST_PROXY:-}
+      - ELD_HANDOFF_SECRET=${ELD_HANDOFF_SECRET:-}
+      - ELD_ALERT_SECRET=${ELD_ALERT_SECRET:-}
+      - ELD_HANDOFF_TRUST=${ELD_HANDOFF_TRUST:-0}
+      - ELD_ALLOW_LEGACY_CLIENTS=${ELD_ALLOW_LEGACY_CLIENTS:-0}
+      - ELD_REQUIRE_DEVICE=${ELD_REQUIRE_DEVICE:-1}
+      - ELD_ENROLL_TTL_MINUTES=${ELD_ENROLL_TTL_MINUTES:-1440}
+      - ELD_ENROLL_MAX_PENDING=${ELD_ENROLL_MAX_PENDING:-256}
+      - ELD_CAPTURE_LOG_ROWS=${ELD_CAPTURE_LOG_ROWS:-0}
+    volumes:
+      - eld-data:/app/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'node -e "fetch(''http://127.0.0.1:8787/api/health'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"'
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - eld-network
+
+volumes:
+  eld-data:
+
+networks:
+  eld-network:
+    driver: bridge
