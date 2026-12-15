@@ -58,21 +58,3 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # ── 2. Trigger Coolify Deploy Webhook (Optional) ───────────
-      - name: Trigger Coolify Deployment Webhook
-        if: ${{ secrets.COOLIFY_WEBHOOK != '' }}
-        env:
-          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: |
-          echo "Triggering Coolify deployment webhook..."
-          if [ -n "$COOLIFY_TOKEN" ]; then
-            RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "$COOLIFY_WEBHOOK" \
-              -H "Authorization: Bearer $COOLIFY_TOKEN" \
-              -H "Content-Type: application/json" || true)
-          else
-            RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "$COOLIFY_WEBHOOK" || true)
-          fi
-          echo "Coolify response:"
-          echo "$RESPONSE"
-          echo "Webhook dispatched."
