@@ -62,23 +62,6 @@ function validateEmployee(input, { requireId = true } = {}) {
   };
 }
 
-function validateManager(input) {
-  if (!isPlainObject(input)) return { ok: false, error: 'Manager must be an object.' };
-
-  const email = str(input.email, 254);
-  if (!email) return { ok: false, error: 'email is required.' };
-  if (!EMAIL_RE.test(email)) return { ok: false, error: `email looks invalid: ${email}` };
-
-  return {
-    ok: true,
-    value: {
-      email: email.toLowerCase(),
-      name: str(input.name, 200) || null,
-      note: str(input.note, 500) || null,
-    },
-  };
-}
-
 function validateTemplate(input) {
   if (!isPlainObject(input)) return { ok: false, error: 'Template must be an object.' };
 
@@ -154,26 +137,6 @@ function validateButton(input) {
   };
 }
 
-function validateGuardWarning(input) {
-  if (!isPlainObject(input)) return { ok: false, error: 'warning must be an object.' };
-
-  if (typeof input.text !== 'string') {
-    return { ok: false, error: 'warning.text must be a string.' };
-  }
-  const text = input.text.trim();
-  if (text.length > 4000) {
-    return { ok: false, error: 'warning.text is too long (limit 4000 chars).' };
-  }
-
-  return {
-    ok: true,
-    value: {
-      enabled: input.enabled !== false,
-      text,
-    },
-  };
-}
-
 function validateTemplatesBundle(input) {
   if (!isPlainObject(input)) return { ok: false, error: 'templates must be an object.' };
 
@@ -222,12 +185,6 @@ function validateTemplatesBundle(input) {
     if (input[key] === undefined) continue;
     if (!isPlainObject(input[key])) return { ok: false, error: `templates.${key} must be an object.` };
     out[key] = input[key];
-  }
-
-  if (input.warning !== undefined) {
-    const w = validateGuardWarning(input.warning);
-    if (!w.ok) return { ok: false, error: w.error };
-    out.warning = w.value;
   }
 
   const finalTemplates = out.templates;
@@ -320,10 +277,8 @@ function diffEmployees(current, next) {
 module.exports = {
   isPlainObject,
   validateEmployee,
-  validateManager,
   validateTemplate,
   validateButton,
-  validateGuardWarning,
   validateTemplatesBundle,
   diffEmployees,
 };

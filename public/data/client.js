@@ -438,22 +438,6 @@ const employees = {
     request('/employees/dry-run', { ...opts, method: 'POST', body }),
 };
 
-/* ---------------------------------------------------------------- managers */
-
-const managers = {
-  list: (opts) => request('/managers', opts),
-  replace: (list, opts) => request('/managers', { ...opts, method: 'PUT', body: list }),
-  create: (input, opts) => request('/managers', { ...opts, method: 'POST', body: input }),
-  remove: (email, opts) =>
-    request(`/managers/${encodeURIComponent(email)}`, { ...opts, method: 'DELETE' }),
-  update: (email, input, opts) =>
-    request(`/managers/${encodeURIComponent(email)}`, {
-      ...opts,
-      method: 'PUT',
-      body: input,
-    }),
-};
-
 /* ----------------------------------------------------- templates & buttons */
 
 const templates = {
@@ -479,21 +463,6 @@ const configOps = {
   dryRunImport: (body, opts) =>
     request('/import/dry-run', { ...opts, method: 'POST', body }),
   reset: (opts) => request('/reset', { ...opts, method: 'POST' }),
-};
-
-/* ------------------------------------------------------------- trucks guard */
-
-const guard = {
-  createAlert: (body, opts) =>
-    request('/trucks-guard/alerts', { ...opts, method: 'POST', body }),
-  listAlerts: (limit, offset, opts) =>
-    request('/trucks-guard/alerts', { ...opts, query: { limit, offset } }),
-  ackAlert: (id, opts) =>
-    request(`/trucks-guard/alerts/${encodeURIComponent(id)}/ack`, {
-      ...opts,
-      method: 'POST',
-    }),
-  stats: (opts) => request('/trucks-guard/stats', opts),
 };
 
 /* --------------------------------------------------------- audit / history */
@@ -550,7 +519,6 @@ const EVENT_NAMES = [
   'registry.handoff',
   'registry.stale',
   'marks.pushed',
-  'guard.alert',
   'crawl.progress',
   'crawl.done',
 ];
@@ -644,11 +612,9 @@ export const api = {
   crawler,
   meta,
   employees,
-  managers,
   templates,
   buttons,
   configOps,
-  guard,
   audit,
   configHistory,
   ops,

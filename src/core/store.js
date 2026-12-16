@@ -13,14 +13,12 @@ function emptyConfig() {
     updatedAt: null,
     revision: 0,
     employees: [],
-    managers: [],
     templates: {
       dropdownButtons: [],
       templates: [],
       mainCopyTemplateId: null,
       engine: {},
       timezone: {},
-      warning: { enabled: false, text: '' },
     },
   };
 }
@@ -75,24 +73,13 @@ function normalize(input) {
         }))
     : [];
 
-  const managers = Array.isArray(input.managers)
-    ? input.managers.filter((m) => m && typeof m === 'object')
-    : [];
-
   const t = input.templates && typeof input.templates === 'object' ? input.templates : {};
-  const warning = t.warning && typeof t.warning === 'object' && !Array.isArray(t.warning)
-    ? {
-        enabled: t.warning.enabled !== false,
-        text: typeof t.warning.text === 'string' ? t.warning.text : '',
-      }
-    : { enabled: false, text: '' };
   const templates = {
     dropdownButtons: Array.isArray(t.dropdownButtons) ? t.dropdownButtons : [],
     templates: Array.isArray(t.templates) ? t.templates : [],
     mainCopyTemplateId: typeof t.mainCopyTemplateId === 'string' ? t.mainCopyTemplateId : null,
     engine: t.engine && typeof t.engine === 'object' && !Array.isArray(t.engine) ? t.engine : {},
     timezone: t.timezone && typeof t.timezone === 'object' && !Array.isArray(t.timezone) ? t.timezone : {},
-    warning,
   };
 
   return {
@@ -100,7 +87,6 @@ function normalize(input) {
     updatedAt: input.updatedAt || null,
     revision: Number.isFinite(input.revision) ? input.revision : 0,
     employees,
-    managers,
     templates,
   };
 }
